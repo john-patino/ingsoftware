@@ -1,1 +1,2069 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ingeniería de Software — Unidad I</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --card: #1a1a28;
+    --accent1: #00e5ff;
+    --accent2: #ff4d6d;
+    --accent3: #a8ff78;
+    --accent4: #ffbe0b;
+    --text: #e8e8f0;
+    --muted: #7878a0;
+    --border: rgba(255,255,255,0.07);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ===== NOISE OVERLAY ===== */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ===== NAV ===== */
+  nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 2.5rem;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent1);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 1.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--accent1); }
+
+  /* ===== HERO ===== */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 6rem 2rem 4rem;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 20% 40%, rgba(0,229,255,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 60%, rgba(255,77,109,0.06) 0%, transparent 60%);
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  .hero-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: var(--accent1);
+    text-transform: uppercase;
+    border: 1px solid rgba(0,229,255,0.3);
+    padding: 0.35rem 1rem;
+    border-radius: 2rem;
+    margin-bottom: 2rem;
+    position: relative;
+    z-index: 1;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 8vw, 7rem);
+    font-weight: 900;
+    line-height: 1.0;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+
+  .hero h1 .line2 {
+    display: block;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 1rem;
+    color: var(--muted);
+    margin-top: 1.5rem;
+    text-align: center;
+    max-width: 520px;
+    line-height: 1.7;
+    position: relative;
+    z-index: 1;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    z-index: 1;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 60px;
+    background: linear-gradient(to bottom, var(--accent1), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  .scroll-text {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* ===== SECTION ===== */
+  section {
+    padding: 6rem 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+    margin-bottom: 4rem;
+  }
+
+  .section-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 4rem;
+    font-weight: 700;
+    color: var(--border);
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .section-info h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .section-info h2 span {
+    color: var(--accent1);
+  }
+
+  .section-info p {
+    color: var(--muted);
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+
+  /* ===== QUOTE CARD ===== */
+  .quote-block {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent1);
+    padding: 1.5rem 2rem;
+    border-radius: 0 8px 8px 0;
+    margin: 2rem 0;
+    position: relative;
+  }
+
+  .quote-block::before {
+    content: '"';
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem;
+    color: rgba(0,229,255,0.1);
+    position: absolute;
+    top: -1rem;
+    left: 1rem;
+    line-height: 1;
+  }
+
+  .quote-block blockquote {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--text);
+    font-style: italic;
+    padding-left: 1rem;
+  }
+
+  .quote-source {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent1);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 0.75rem;
+    padding-left: 1rem;
+  }
+
+  /* ===== CARDS GRID ===== */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin: 2rem 0;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.75rem;
+    transition: transform 0.3s, border-color 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,229,255,0.04), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .card:hover { transform: translateY(-4px); border-color: rgba(0,229,255,0.25); }
+  .card:hover::before { opacity: 1; }
+
+  .card-icon {
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+  }
+
+  .card h3 {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    color: var(--accent1);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  .card p {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+
+  /* ===== SI COMPONENTS TABLE ===== */
+  .components-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin: 2rem 0;
+  }
+
+  .comp-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    transition: border-color 0.3s;
+  }
+
+  .comp-item:hover { border-color: var(--accent3); }
+
+  .comp-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    color: var(--accent3);
+    text-transform: uppercase;
+  }
+
+  .comp-title {
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  .comp-desc {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  /* ===== PROCESS FLOW ===== */
+  .process-flow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    margin: 2.5rem 0;
+    align-items: stretch;
+  }
+
+  .process-step {
+    flex: 1;
+    min-width: 140px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 1.5rem 1rem;
+    text-align: center;
+    position: relative;
+    transition: background 0.3s;
+  }
+
+  .process-step:not(:last-child)::after {
+    content: '→';
+    position: absolute;
+    right: -0.7rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--accent1);
+    font-size: 1rem;
+    z-index: 2;
+  }
+
+  .process-step:hover { background: rgba(0,229,255,0.05); }
+
+  .step-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent1);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  .step-name {
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .step-desc {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 0.35rem;
+    line-height: 1.5;
+  }
+
+  /* ===== MODELS ===== */
+  .models-container {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    margin-top: 2rem;
+  }
+
+  .model-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.3s;
+  }
+
+  .model-card:hover { transform: translateY(-3px); }
+
+  .model-header {
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    user-select: none;
+  }
+
+  .model-header h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+
+  .model-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    padding: 0.25rem 0.75rem;
+    border-radius: 2rem;
+    text-transform: uppercase;
+  }
+
+  .badge-cascade { background: rgba(0,229,255,0.1); color: var(--accent1); border: 1px solid rgba(0,229,255,0.3); }
+  .badge-v { background: rgba(168,255,120,0.1); color: var(--accent3); border: 1px solid rgba(168,255,120,0.3); }
+  .badge-inc { background: rgba(255,190,11,0.1); color: var(--accent4); border: 1px solid rgba(255,190,11,0.3); }
+  .badge-spiral { background: rgba(255,77,109,0.1); color: var(--accent2); border: 1px solid rgba(255,77,109,0.3); }
+  .badge-proto { background: rgba(200,100,255,0.1); color: #c864ff; border: 1px solid rgba(200,100,255,0.3); }
+
+  .model-body {
+    padding: 1.5rem 2rem 2rem;
+    display: none;
+  }
+
+  .model-body.open { display: block; }
+
+  .model-diagram {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--accent1);
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .model-svg-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    overflow-x: auto;
+  }
+
+  .model-svg-wrap svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .model-svg-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+
+  .pros-cons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .pros, .cons {
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+  }
+
+  .pros { border-top: 2px solid var(--accent3); }
+  .cons { border-top: 2px solid var(--accent2); }
+
+  .pros-cons h4 {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+
+  .pros h4 { color: var(--accent3); }
+  .cons h4 { color: var(--accent2); }
+
+  .pros-cons ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .pros li::before { content: '+ '; color: var(--accent3); font-family: 'Space Mono', monospace; }
+  .cons li::before { content: '− '; color: var(--accent2); font-family: 'Space Mono', monospace; }
+
+  .pros-cons li {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .toggle-icon {
+    font-size: 1.2rem;
+    color: var(--muted);
+    transition: transform 0.3s;
+  }
+
+  .model-header.open .toggle-icon { transform: rotate(45deg); color: var(--accent1); }
+
+  /* ===== COMPARISON CHART ===== */
+  .chart-section { margin: 3rem 0; }
+
+  .chart-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: var(--accent4);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+
+  .radar-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+  }
+
+  .chart-controls {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+
+  .chart-btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 0.4rem 0.9rem;
+    border-radius: 2rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .chart-btn.active, .chart-btn:hover {
+    background: rgba(0,229,255,0.1);
+    border-color: var(--accent1);
+    color: var(--accent1);
+  }
+
+  .bar-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .bar-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    width: 130px;
+    flex-shrink: 0;
+    text-align: right;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 8px;
+    background: var(--surface);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .bar-val {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    width: 30px;
+  }
+
+  /* ===== QUALITY FACTORS ===== */
+  .quality-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+    margin: 2rem 0;
+  }
+
+  .quality-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+    position: relative;
+    overflow: hidden;
+    cursor: default;
+    transition: border-color 0.3s;
+  }
+
+  .quality-item:hover { border-color: var(--accent4); }
+
+  .quality-item::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent4), transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s;
+  }
+
+  .quality-item:hover::after { transform: scaleX(1); }
+
+  .quality-item h4 {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    color: var(--accent4);
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+
+  .quality-item p {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* ===== SOFTWARE TYPES ===== */
+  .types-scroll {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    padding-bottom: 1rem;
+    margin: 2rem 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .type-pill {
+    flex-shrink: 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 0.6rem 1.4rem;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: default;
+    transition: all 0.3s;
+    white-space: nowrap;
+  }
+
+  .type-pill:hover {
+    border-color: var(--accent1);
+    background: rgba(0,229,255,0.07);
+    transform: scale(1.04);
+  }
+
+  .type-emoji { font-size: 1rem; }
+
+  /* ===== MYTHS ===== */
+  .myths-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 2rem 0;
+  }
+
+  .myth-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .myth-header {
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .myth-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    color: var(--accent2);
+    text-transform: uppercase;
+    background: rgba(255,77,109,0.1);
+    border: 1px solid rgba(255,77,109,0.3);
+    padding: 0.2rem 0.6rem;
+    border-radius: 2rem;
+    flex-shrink: 0;
+  }
+
+  .myth-text { font-size: 0.92rem; line-height: 1.5; font-style: italic; }
+
+  .myth-body {
+    padding: 0 1.5rem 1rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.7;
+    border-top: 1px solid var(--border);
+    display: none;
+    margin-top: -0.5rem;
+    padding-top: 1rem;
+  }
+
+  .myth-body.open { display: block; }
+
+  .myth-truth {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 0.5rem;
+  }
+
+  /* ===== DIVIDER ===== */
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: var(--border);
+    margin: 0 auto;
+    max-width: 1200px;
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    text-align: center;
+    padding: 3rem 2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  footer p {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  footer span { color: var(--accent1); }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.4; transform: scaleY(1); }
+    50%       { opacity: 1;   transform: scaleY(1.1); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 640px) {
+    nav { padding: 1rem 1.25rem; }
+    .nav-links { display: none; }
+    .pros-cons { grid-template-columns: 1fr; }
+    .process-flow { flex-direction: column; }
+    .process-step::after { display: none; }
+  }
+
+  /* ===== SLIDE / PAGE MODE ===== */
+  .slide {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 5rem 3rem 4rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .slide-full {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+  }
+
+  .slide-divider {
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent1), transparent);
+    opacity: 0.15;
+  }
+
+  /* Slide counter badge */
+  .slide-counter {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: rgba(10,10,15,0.9);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 2rem;
+    padding: 0.5rem 1rem;
+  }
+
+  .slide-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+
+  .slide-num span { color: var(--accent1); }
+
+  .slide-nav-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.85rem;
+    padding: 0.1rem 0.3rem;
+    transition: color 0.2s;
+    line-height: 1;
+  }
+
+  .slide-nav-btn:hover { color: var(--accent1); }
+
+  /* Progress bar */
+  .progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent1), var(--accent2));
+    transition: width 0.3s ease;
+    z-index: 1000;
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">IS — Unidad I</div>
+  <ul class="nav-links">
+    <li><a href="#slide-intro">Intro</a></li>
+    <li><a href="#slide-tipos">Tipos</a></li>
+    <li><a href="#slide-si">1.3 SI</a></li>
+    <li><a href="#slide-proceso">1.4 Proceso</a></li>
+    <li><a href="#slide-modelos">1.5 Modelos</a></li>
+    <li><a href="#slide-calidad">Calidad</a></li>
+  </ul>
+</nav>
+
+<!-- PROGRESS BAR -->
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- SLIDE COUNTER -->
+<div class="slide-counter">
+  <button class="slide-nav-btn" onclick="scrollToPrev()">↑</button>
+  <span class="slide-num"><span id="curSlide">1</span> / <span id="totSlide">—</span></span>
+  <button class="slide-nav-btn" onclick="scrollToNext()">↓</button>
+</div>
+
+<div class="slide-full" id="slide-intro">
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-tag">Semana 2</div>
+  <h1>
+    Ingeniería<br>
+    <span class="line2">de Software</span>
+  </h1>
+  <p class="hero-sub">
+    Sistemas de información · Proceso de software · Modelos tradicionales.<br>
+    Basado en Pressman 7ª ed. &amp; Sommerville 9ª ed.
+  </p>
+  <div style="margin-top:2rem;display:flex;flex-direction:column;align-items:center;gap:0.4rem;position:relative;z-index:1;animation:fadeUp 0.8s 0.35s ease both;">
+    <div style="font-family:'Space Mono',monospace;font-size:0.65rem;letter-spacing:0.12em;color:var(--accent4);text-transform:uppercase;">Universidad Popular del Cesar</div>
+    <div style="font-family:'Space Mono',monospace;font-size:0.62rem;letter-spacing:0.08em;color:var(--muted);">Adaptado por MSc. John Jairo Patiño Vanegas · 2025</div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <div class="scroll-text">Explorar</div>
+  </div>
+</div>
+</div><!-- /slide-intro -->
+
+<div class="slide-divider"></div>
+
+<!-- SLIDE: ¿QUÉ ES LA IS? -->
+<div class="slide-full" id="slide-swebok">
+<div class="slide">
+  <div class="section-header reveal">
+    <div class="section-num">IS</div>
+    <div class="section-info">
+      <h2>¿Qué es la <span>Ingeniería de Software?</span></h2>
+      <p>Definición SWEBOK · IEEE Computer Society</p>
+    </div>
+  </div>
+  <div class="quote-block reveal">
+    <blockquote>
+      La Ingeniería de Software es la aplicación de un enfoque sistemático, disciplinado y cuantificable al desarrollo, operación y mantenimiento de software, y el estudio de estos enfoques; es decir, la aplicación de la ingeniería al software.
+    </blockquote>
+    <div class="quote-source">SWEBOK — IEEE Computer Society</div>
+  </div>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.75rem 2rem;margin:2rem 0;line-height:1.85;font-size:0.92rem;color:var(--muted);" class="reveal">
+    <p style="margin-bottom:1rem;">La <strong style="color:var(--text);">Ingeniería de Software</strong> surge a finales de los años 60 como respuesta a la <em>crisis del software</em>: proyectos que excedían presupuestos, incumplían plazos y producían software de baja calidad. En 1968, la OTAN acuñó formalmente el término, reconociendo la necesidad de aplicar principios de ingeniería al desarrollo de software.</p>
+    <p>A diferencia de la programación artesanal, la IS propone un enfoque <strong style="color:var(--accent1);">sistemático</strong> (procesos definidos), <strong style="color:var(--accent3);">disciplinado</strong> (normas y estándares) y <strong style="color:var(--accent4);">cuantificable</strong> (métricas y medición), que permite construir software complejo de manera predecible, eficiente y con calidad verificable.</p>
+  </div>
+</div>
+</div><!-- /slide-swebok -->
+
+<div class="slide-divider"></div>
+
+<!-- SLIDE: TIPOS DE SOFTWARE -->
+<div class="slide-full" id="slide-tipos">
+<div class="slide">
+
+  <div class="section-header reveal">
+    <div class="section-num">00</div>
+    <div class="section-info">
+      <h2>Tipos de <span>Software</span></h2>
+      <p>Pressman, 7ª ed. — 8 categorías principales</p>
+    </div>
+  </div>
+  <div class="cards-grid reveal">
+    <div class="card">
+      <div class="card-icon">⚙️</div>
+      <h3>Software de Sistemas</h3>
+      <p>Programas que dan soporte a otros programas: sistemas operativos, compiladores, gestores de redes. Alta interacción con el hardware.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🏢</div>
+      <h3>Software de Aplicación</h3>
+      <p>Resuelve problemas específicos de negocios. Incluye gestión bancaria, sistemas ERP empresariales y software administrativo.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔬</div>
+      <h3>Ingeniería y Ciencias</h3>
+      <p>Algoritmos matemáticos para modelar y simular sistemas complejos: modelos climáticos, diseño aeronáutico, simulaciones nucleares.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔌</div>
+      <h3>Software Incrustado</h3>
+      <p>Reside dentro de un producto para controlar su comportamiento. Opera en tiempo real. Ej: sistema de frenos ABS, termostatos, electrodomésticos.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">📦</div>
+      <h3>Línea de Producto</h3>
+      <p>Provee funcionalidad específica al consumidor final: procesadores de texto, hojas de cálculo, software de contabilidad para PYMES.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🌐</div>
+      <h3>WebApps</h3>
+      <p>Aplicaciones web con cómputo integrado y bases de datos corporativas. Banca en línea, comercio electrónico, juegos en línea, redes sociales.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🤖</div>
+      <h3>Inteligencia Artificial</h3>
+      <p>Algoritmos no numéricos para resolución de problemas: robótica, visión artificial, redes neuronales, procesamiento de lenguaje natural.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">☁️</div>
+      <h3>Software en la Nube</h3>
+      <p>Servicios informáticos vía internet: almacenamiento, servidores virtuales, ejecución remota. Mayor eficiencia y menores costos operativos.</p>
+    </div>
+  </div>
+</section>
+</div><!-- /slide -->
+</div><!-- /slide-tipos -->
+
+<div class="slide-divider"></div>
+
+<!-- SLIDE: 1.3 SISTEMAS DE INFORMACIÓN -->
+<div class="slide-full" id="slide-si">
+<div class="slide">
+<section id="sistemas">
+  <div class="section-header reveal">
+    <div class="section-num">1.3</div>
+    <div class="section-info">
+      <h2>Sistemas de <span>Información</span></h2>
+      <p>Conceptos, componentes y tipos</p>
+    </div>
+  </div>
+
+  <div class="quote-block reveal">
+    <blockquote>
+      Un sistema de información es un conjunto organizado de personas, procesos, datos y tecnología que recopila, procesa, almacena y distribuye información para apoyar la toma de decisiones y el control en una organización.
+    </blockquote>
+    <div class="quote-source">Sommerville, Ingeniería de Software 9ª ed., Cap. 1</div>
+  </div>
+
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.75rem 2rem;margin:2rem 0;line-height:1.85;font-size:0.92rem;color:var(--muted);" class="reveal">
+    <p style="margin-bottom:1rem;">Un <strong style="color:var(--text);">sistema</strong>, en términos generales, es un conjunto de elementos interrelacionados que trabajan de forma coordinada para alcanzar un objetivo común. Todo sistema recibe <strong style="color:var(--accent1);">entradas</strong> del entorno, las transforma mediante un <strong style="color:var(--accent3);">proceso interno</strong> y produce <strong style="color:var(--accent4);">salidas</strong>; la <strong style="color:var(--accent2);">retroalimentación</strong> permite ajustar el comportamiento del sistema en función de sus resultados.</p>
+    <p style="margin-bottom:1rem;">Un <strong style="color:var(--text);">Sistema de Información (SI)</strong> aplica este concepto al tratamiento de datos organizacionales. Su propósito esencial es convertir datos crudos en <em>información útil</em> que permita a las personas tomar decisiones más acertadas, optimizar procesos de negocio y mantener una ventaja competitiva. No es simplemente software: es una infraestructura sociotécnica que involucra tecnología, personas y procesos organizacionales.</p>
+    <p>Como ingeniero de software, comprender los SI es fundamental porque el software que se desarrolla generalmente <strong style="color:var(--text);">forma parte o da soporte a un sistema de información mayor</strong>. Los requisitos funcionales, la arquitectura de datos, los flujos de trabajo y las reglas de negocio de un SI son los insumos directos del proceso de desarrollo de software.</p>
+  </div>
+
+  <div style="margin:2.5rem 0;" class="reveal">
+    <h3 style="font-family:'Space Mono',monospace; font-size:0.7rem; letter-spacing:0.15em; color:var(--accent3); text-transform:uppercase; margin-bottom:1.25rem;">Modelo General de un Sistema</h3>
+    <div style="background:var(--card); border:1px solid var(--border); border-radius:12px; padding:2rem; display:flex; align-items:center; justify-content:center; gap:0; flex-wrap:wrap; font-family:'Space Mono',monospace; font-size:0.8rem;">
+      <div style="background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.3);border-radius:8px;padding:0.75rem 1.25rem;color:var(--accent1);">📥 ENTRADA</div>
+      <div style="color:var(--muted);padding:0 0.75rem;">→</div>
+      <div style="background:rgba(168,255,120,0.1);border:1px solid rgba(168,255,120,0.3);border-radius:8px;padding:0.75rem 1.25rem;color:var(--accent3);">⚙️ PROCESO</div>
+      <div style="color:var(--muted);padding:0 0.75rem;">→</div>
+      <div style="background:rgba(255,190,11,0.1);border:1px solid rgba(255,190,11,0.3);border-radius:8px;padding:0.75rem 1.25rem;color:var(--accent4);">📤 SALIDA</div>
+      <div style="color:var(--muted);padding:0 0.75rem;margin-top:0.5rem;width:100%;text-align:center;">↺ RETROALIMENTACIÓN</div>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Space Mono',monospace; font-size:0.7rem; letter-spacing:0.15em; color:var(--accent3); text-transform:uppercase; margin-bottom:1.25rem;" class="reveal">Componentes de un SI</h3>
+  <div class="components-grid reveal">
+    <div class="comp-item">
+      <div class="comp-label">01 Hardware</div>
+      <div class="comp-title">🖥️ Infraestructura física</div>
+      <div class="comp-desc">Servidores, computadores, dispositivos de almacenamiento y redes de telecomunicación. Constituye el soporte físico sobre el que opera el sistema.</div>
+    </div>
+    <div class="comp-item">
+      <div class="comp-label">02 Software</div>
+      <div class="comp-title">💾 Programas y apps</div>
+      <div class="comp-desc">Sistemas operativos, aplicaciones de gestión (ERP, CRM), aplicaciones web y móviles. Es la capa lógica que procesa y presenta la información.</div>
+    </div>
+    <div class="comp-item">
+      <div class="comp-label">03 Datos</div>
+      <div class="comp-title">🗄️ Materia prima</div>
+      <div class="comp-desc">Registros, bases de datos relacionales y no relacionales, archivos y repositorios. Son el activo más valioso del sistema de información.</div>
+    </div>
+    <div class="comp-item">
+      <div class="comp-label">04 Personas</div>
+      <div class="comp-title">👥 Capital humano</div>
+      <div class="comp-desc">Usuarios finales, analistas de sistemas, administradores de BD y desarrolladores. Sin las personas, el sistema carece de propósito y dirección.</div>
+    </div>
+    <div class="comp-item">
+      <div class="comp-label">05 Procesos</div>
+      <div class="comp-title">🔄 Procedimientos</div>
+      <div class="comp-desc">Flujos de trabajo, políticas y reglas de negocio que determinan cómo se captura, procesa y distribuye la información dentro de la organización.</div>
+    </div>
+    <div class="comp-item">
+      <div class="comp-label">06 Redes</div>
+      <div class="comp-title">🌐 Comunicación</div>
+      <div class="comp-desc">Internet, redes LAN/WAN, servicios en la nube y protocolos de comunicación que permiten compartir información entre usuarios y sistemas.</div>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Space Mono',monospace; font-size:0.7rem; letter-spacing:0.15em; color:var(--accent3); text-transform:uppercase; margin:2.5rem 0 1.25rem;" class="reveal">Tipos de Sistemas de Información</h3>
+  <div class="cards-grid reveal">
+    <div class="card">
+      <div class="card-icon">🧾</div>
+      <h3>TPS</h3>
+      <p><strong style="color:var(--text);">Transaction Processing Systems.</strong> Procesan y registran las transacciones rutinarias de la organización de manera automatizada. Son la base de los demás SI. Ej: sistema de facturación, nómina, registro de pedidos, control de inventario.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">📊</div>
+      <h3>MIS</h3>
+      <p><strong style="color:var(--text);">Management Information Systems.</strong> Consolidan datos del TPS y los convierten en reportes periódicos para mandos medios. Apoyan decisiones estructuradas con información resumida y filtrada. Ej: informes de ventas por región y período.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🧠</div>
+      <h3>DSS</h3>
+      <p><strong style="color:var(--text);">Decision Support Systems.</strong> Apoyan decisiones complejas, semiestructuradas o no estructuradas mediante modelos analíticos, simulaciones y análisis de escenarios. Son interactivos y permiten al usuario explorar alternativas. Ej: sistemas de análisis financiero.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🏆</div>
+      <h3>EIS / ESS</h3>
+      <p><strong style="color:var(--text);">Executive Information Systems.</strong> Presentan información estratégica de alto nivel de forma visual e intuitiva para la alta gerencia. Integran fuentes internas y externas. Ej: dashboards estratégicos con KPIs corporativos.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🏗️</div>
+      <h3>ERP</h3>
+      <p><strong style="color:var(--text);">Enterprise Resource Planning.</strong> Plataformas integradas que unifican todos los procesos de la organización (finanzas, producción, RRHH, logística) en un único sistema con base de datos centralizada. Ej: SAP, Oracle, Odoo.</p>
+    </div>
+  </div>
+</section>
+</div><!-- /slide -->
+</div><!-- /slide-si -->
+
+<div class="slide-divider"></div>
+
+<!-- SLIDE: 1.4 PROCESO DE SOFTWARE -->
+<div class="slide-full" id="slide-proceso">
+<div class="slide">
+<section id="proceso">
+  <div class="section-header reveal">
+    <div class="section-num">1.4</div>
+    <div class="section-info">
+      <h2>El Proceso de <span>Software</span></h2>
+      <p>Actividades fundamentales del ciclo de vida</p>
+    </div>
+  </div>
+
+  <div class="quote-block reveal">
+    <blockquote>
+      Un proceso de software es un conjunto de actividades relacionadas que lleva a la producción de un producto software. Todos los procesos de software incluyen cuatro actividades fundamentales: especificación, desarrollo, validación y evolución.
+    </blockquote>
+    <div class="quote-source">Sommerville, Ingeniería de Software 9ª ed., Cap. 2</div>
+  </div>
+
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.75rem 2rem;margin:2rem 0;line-height:1.85;font-size:0.92rem;color:var(--muted);" class="reveal">
+    <p style="margin-bottom:1rem;">El <strong style="color:var(--text);">proceso de software</strong> es la columna vertebral de la Ingeniería de Software. Establece el <em>cómo</em> se construye un sistema: qué actividades realizar, en qué orden, con qué herramientas y bajo qué criterios de calidad. Pressman lo define como un marco de trabajo que proporciona la estabilidad, el control y la organización necesarios para producir software de alta calidad de manera oportuna.</p>
+    <p style="margin-bottom:1rem;">Un proceso bien definido no solo guía al equipo de desarrollo, sino que también <strong style="color:var(--text);">sirve como mecanismo de comunicación</strong> entre todos los actores del proyecto: clientes, desarrolladores, testers y gestores. Sin un proceso claro, el desarrollo se vuelve artesanal, impredecible y difícil de escalar.</p>
+    <p>Sommerville distingue entre <strong style="color:var(--accent1);">modelos de proceso descriptivos</strong> (que describen cómo se trabaja en la práctica) y <strong style="color:var(--accent3);">modelos de proceso prescriptivos</strong> (que establecen cómo debería trabajarse idealmente). Los modelos tradicionales son en su mayoría prescriptivos.</p>
+  </div>
+
+  <div class="process-flow reveal" style="margin-top:2rem;">
+    <div class="process-step">
+      <div class="step-num">01</div>
+      <div class="step-name">Especificación</div>
+      <div class="step-desc">¿Qué debe hacer el sistema? Se identifican, analizan y documentan los requisitos funcionales y no funcionales con participación del cliente.</div>
+    </div>
+    <div class="process-step">
+      <div class="step-num">02</div>
+      <div class="step-name">Diseño</div>
+      <div class="step-desc">Se define la arquitectura del sistema, la estructura de la base de datos, las interfaces de usuario y los componentes del software.</div>
+    </div>
+    <div class="process-step">
+      <div class="step-num">03</div>
+      <div class="step-name">Implementación</div>
+      <div class="step-desc">Los diseños se traducen a código fuente mediante lenguajes de programación. Incluye revisión de código y control de versiones.</div>
+    </div>
+    <div class="process-step">
+      <div class="step-num">04</div>
+      <div class="step-name">Validación</div>
+      <div class="step-desc">Se verifica que el software cumple los requisitos. Incluye pruebas unitarias, de integración, de sistema y de aceptación del usuario.</div>
+    </div>
+    <div class="process-step">
+      <div class="step-num">05</div>
+      <div class="step-name">Evolución</div>
+      <div class="step-desc">El software se adapta a nuevas necesidades, se corrigen errores post-entrega y se mejora el rendimiento a lo largo de su vida útil.</div>
+    </div>
+  </div>
+</section>
+</div><!-- /slide -->
+</div><!-- /slide-proceso -->
+
+<div class="slide-divider"></div>
+
+<!-- SLIDE: 1.5 MODELOS TRADICIONALES -->
+<div class="slide-full" id="slide-modelos">
+<div class="slide">
+<section id="modelos">
+  <div class="section-header reveal">
+    <div class="section-num">1.5</div>
+    <div class="section-info">
+      <h2>Modelos <span>Tradicionales</span></h2>
+      <p>Clic en cada modelo para expandir · Haz scroll para comparar</p>
+    </div>
+  </div>
+
+  <div class="quote-block reveal">
+    <blockquote>
+      Los modelos de proceso de software son representaciones abstractas del proceso. Cada modelo representa una perspectiva particular del proceso y proporciona información parcial sobre ese proceso. Los modelos genéricos de proceso no son descripciones definitivas de los procesos de software; son abstracciones del proceso que pueden ser usadas para explicar diferentes enfoques del desarrollo de software.
+    </blockquote>
+    <div class="quote-source">Sommerville, Ingeniería de Software 9ª ed., Cap. 2 — Procesos de Software</div>
+  </div>
+
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.75rem 2rem;margin:2rem 0;line-height:1.85;font-size:0.92rem;color:var(--muted);" class="reveal">
+    <p style="margin-bottom:1rem;">Los <strong style="color:var(--text);">modelos tradicionales de proceso de software</strong>, también llamados <em>modelos prescriptivos</em> o <em>modelos clásicos</em>, surgieron entre las décadas de 1970 y 1990 como respuesta a la necesidad de organizar y sistematizar el desarrollo de software que hasta entonces se realizaba de forma artesanal. Pressman los denomina "modelos prescriptivos" porque prescriben —es decir, indican de antemano— un conjunto definido de elementos de proceso: actividades de trabajo, acciones, tareas, garantías de calidad y mecanismos de control del cambio.</p>
+    <p style="margin-bottom:1rem;">La selección del modelo adecuado depende de múltiples factores: <strong style="color:var(--accent1);">la estabilidad de los requisitos</strong>, el tamaño y complejidad del proyecto, el nivel de riesgo técnico, las restricciones de tiempo y presupuesto, y la experiencia del equipo de desarrollo. No existe un modelo universalmente superior; cada uno ofrece ventajas en contextos específicos.</p>
+    <p>Como señala Pressman: <em style="color:var(--text);">"Independientemente del modelo de proceso que se elija, todos los equipos de software deberían incluir actividades de protección: seguimiento y control, gestión del riesgo, aseguramiento de la calidad, administración de la configuración y medición."</em></p>
+  </div>
+
+  <div class="models-container reveal">
+
+    <!-- CASCADA -->
+    <div class="model-card">
+      <div class="model-header" onclick="toggleModel(this)">
+        <h3>🌊 Modelo en Cascada</h3>
+        <div style="display:flex;align-items:center;gap:1rem;">
+          <span class="model-badge badge-cascade">Waterfall</span>
+          <span class="toggle-icon">+</span>
+        </div>
+      </div>
+      <div class="model-body">
+        <div class="model-svg-wrap">
+          <div class="model-svg-label">Diagrama — Modelo en Cascada (Waterfall)</div>
+          <svg viewBox="0 0 700 260" xmlns="http://www.w3.org/2000/svg" font-family="'Space Mono', monospace">
+            <defs>
+              <marker id="arrowC" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L8,3 z" fill="#00e5ff"/>
+              </marker>
+            </defs>
+            <!-- Phase boxes -->
+            <g>
+              <!-- Box 1 -->
+              <rect x="10" y="20" width="110" height="44" rx="6" fill="rgba(0,229,255,0.12)" stroke="#00e5ff" stroke-width="1.5"/>
+              <text x="65" y="38" text-anchor="middle" fill="#00e5ff" font-size="9" font-weight="700">REQUISITOS</text>
+              <text x="65" y="54" text-anchor="middle" fill="#7878a0" font-size="7.5">Especificación</text>
+              <!-- arrow -->
+              <line x1="120" y1="42" x2="148" y2="42" stroke="#00e5ff" stroke-width="1.5" marker-end="url(#arrowC)"/>
+
+              <!-- Box 2 -->
+              <rect x="150" y="20" width="110" height="44" rx="6" fill="rgba(0,229,255,0.08)" stroke="rgba(0,229,255,0.5)" stroke-width="1.5"/>
+              <text x="205" y="38" text-anchor="middle" fill="#00e5ff" font-size="9" font-weight="700">DISEÑO</text>
+              <text x="205" y="54" text-anchor="middle" fill="#7878a0" font-size="7.5">Arquitectura</text>
+              <line x1="260" y1="42" x2="288" y2="42" stroke="#00e5ff" stroke-width="1.5" marker-end="url(#arrowC)"/>
+
+              <!-- Box 3 -->
+              <rect x="290" y="20" width="110" height="44" rx="6" fill="rgba(0,229,255,0.08)" stroke="rgba(0,229,255,0.5)" stroke-width="1.5"/>
+              <text x="345" y="36" text-anchor="middle" fill="#00e5ff" font-size="9" font-weight="700">IMPLEMENTACIÓN</text>
+              <text x="345" y="52" text-anchor="middle" fill="#7878a0" font-size="7.5">Codificación</text>
+              <line x1="400" y1="42" x2="428" y2="42" stroke="#00e5ff" stroke-width="1.5" marker-end="url(#arrowC)"/>
+
+              <!-- Box 4 -->
+              <rect x="430" y="20" width="110" height="44" rx="6" fill="rgba(0,229,255,0.08)" stroke="rgba(0,229,255,0.5)" stroke-width="1.5"/>
+              <text x="485" y="38" text-anchor="middle" fill="#00e5ff" font-size="9" font-weight="700">PRUEBAS</text>
+              <text x="485" y="54" text-anchor="middle" fill="#7878a0" font-size="7.5">Validación</text>
+              <line x1="540" y1="42" x2="568" y2="42" stroke="#00e5ff" stroke-width="1.5" marker-end="url(#arrowC)"/>
+
+              <!-- Box 5 -->
+              <rect x="570" y="20" width="110" height="44" rx="6" fill="rgba(168,255,120,0.12)" stroke="#a8ff78" stroke-width="1.5"/>
+              <text x="625" y="38" text-anchor="middle" fill="#a8ff78" font-size="9" font-weight="700">MANTENIMIENTO</text>
+              <text x="625" y="54" text-anchor="middle" fill="#7878a0" font-size="7.5">Evolución</text>
+            </g>
+
+            <!-- Waterfall visual below -->
+            <g opacity="0.7">
+              <rect x="10"  y="100" width="120" height="28" rx="4" fill="rgba(0,229,255,0.15)" stroke="#00e5ff" stroke-width="1"/>
+              <text x="70" y="119" text-anchor="middle" fill="#00e5ff" font-size="8.5">1. Requisitos</text>
+
+              <rect x="50"  y="136" width="120" height="28" rx="4" fill="rgba(0,229,255,0.12)" stroke="rgba(0,229,255,0.6)" stroke-width="1"/>
+              <text x="110" y="155" text-anchor="middle" fill="#b0e8ff" font-size="8.5">2. Diseño</text>
+
+              <rect x="90"  y="172" width="120" height="28" rx="4" fill="rgba(0,229,255,0.09)" stroke="rgba(0,229,255,0.45)" stroke-width="1"/>
+              <text x="150" y="191" text-anchor="middle" fill="#b0e8ff" font-size="8.5">3. Implementación</text>
+
+              <rect x="130" y="208" width="120" height="28" rx="4" fill="rgba(0,229,255,0.07)" stroke="rgba(0,229,255,0.3)" stroke-width="1"/>
+              <text x="190" y="227" text-anchor="middle" fill="#b0e8ff" font-size="8.5">4. Pruebas</text>
+
+              <rect x="170" y="244" width="120" height="28" rx="4" fill="rgba(168,255,120,0.1)" stroke="rgba(168,255,120,0.5)" stroke-width="1"/>
+              <text x="230" y="263" text-anchor="middle" fill="#a8ff78" font-size="8.5">5. Mantenimiento</text>
+            </g>
+
+            <!-- No-return label -->
+            <text x="430" y="155" fill="#ff4d6d" font-size="8" font-weight="700">✗ No retorno</text>
+            <text x="430" y="170" fill="#7878a0" font-size="7.5">a fases anteriores</text>
+            <line x1="420" y1="180" x2="350" y2="230" stroke="rgba(255,77,109,0.4)" stroke-width="1" stroke-dasharray="4,3"/>
+
+            <!-- Time axis -->
+            <line x1="430" y1="100" x2="680" y2="100" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+            <text x="555" y="95" text-anchor="middle" fill="#7878a0" font-size="7" letter-spacing="2">TIEMPO →</text>
+          </svg>
+        </div>
+        <p style="font-size:0.9rem;color:var(--muted);line-height:1.7;margin-bottom:1rem;">
+          El modelo en cascada, propuesto originalmente por Winston W. Royce en 1970, es el más antiguo y difundido de los modelos prescriptivos. Las fases se ejecutan de manera <strong style="color:var(--text);">secuencial y lineal</strong>: cada etapa debe completarse y ser aprobada formalmente antes de que pueda iniciarse la siguiente, de ahí su nombre, pues el proceso "cae" de una fase a la siguiente como el agua en una cascada.
+        </p>
+        <div style="background:rgba(0,229,255,0.05);border-left:2px solid var(--accent1);border-radius:0 6px 6px 0;padding:0.9rem 1.25rem;margin-bottom:1rem;font-size:0.85rem;color:var(--muted);line-height:1.7;">
+          <strong style="color:var(--accent1);font-family:'Space Mono',monospace;font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;display:block;margin-bottom:0.4rem;">📖 Cita — Pressman, Ingeniería de Software 7ª ed., Cap. 2</strong>
+          "El modelo en cascada, a veces llamado ciclo de vida clásico, sugiere un enfoque sistemático y secuencial para el desarrollo de software que comienza con la especificación de los requerimientos por parte del cliente y avanza a través de planeación, modelado, construcción y despliegue, para concluir con el soporte del software terminado."
+        </div>
+        <p style="font-size:0.88rem;color:var(--muted);line-height:1.7;margin-bottom:1.25rem;">
+          Su principal limitación radica en la <strong style="color:var(--text);">rigidez ante cambios</strong>: los requisitos deben estar completamente definidos desde el inicio. En la práctica, los clientes raramente conocen todos sus requisitos por adelantado, lo que convierte al modelo en cascada en una elección arriesgada para proyectos con requisitos evolutivos. Es más apropiado para proyectos pequeños, bien definidos y con tecnología conocida, como el desarrollo de software embebido con especificaciones fijas.
+        </p>
+        <div class="pros-cons">
+          <div class="pros">
+            <h4>✓ Ventajas</h4>
+            <ul>
+              <li>Simple y fácil de gestionar</li>
+              <li>Documentación completa en cada fase</li>
+              <li>Ideal para requisitos estables</li>
+              <li>Progreso fácil de medir</li>
+            </ul>
+          </div>
+          <div class="cons">
+            <h4>✗ Desventajas</h4>
+            <ul>
+              <li>Inflexible ante cambios</li>
+              <li>Cliente no ve el producto hasta el final</li>
+              <li>Errores tardíos son muy costosos</li>
+              <li>No apto para proyectos complejos</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODELO EN V -->
+    <div class="model-card">
+      <div class="model-header" onclick="toggleModel(this)">
+        <h3>✌️ Modelo en V</h3>
+        <div style="display:flex;align-items:center;gap:1rem;">
+          <span class="model-badge badge-v">Verificación</span>
+          <span class="toggle-icon">+</span>
+        </div>
+      </div>
+      <div class="model-body">
+        <div class="model-svg-wrap">
+          <div class="model-svg-label">Diagrama — Modelo en V (Verificación y Validación)</div>
+          <svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" font-family="'Space Mono', monospace">
+            <defs>
+              <marker id="arrowV" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L8,3 z" fill="#a8ff78"/>
+              </marker>
+              <marker id="arrowV2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L8,3 z" fill="#00e5ff"/>
+              </marker>
+            </defs>
+
+            <!-- LEFT SIDE — Development -->
+            <rect x="10"  y="10"  width="150" height="38" rx="5" fill="rgba(0,229,255,0.15)" stroke="#00e5ff" stroke-width="1.5"/>
+            <text x="85"  y="26"  text-anchor="middle" fill="#00e5ff" font-size="9" font-weight="700">REQUISITOS</text>
+            <text x="85"  y="40"  text-anchor="middle" fill="#7878a0" font-size="7.5">Análisis del sistema</text>
+
+            <rect x="30"  y="68"  width="140" height="38" rx="5" fill="rgba(0,229,255,0.10)" stroke="rgba(0,229,255,0.6)" stroke-width="1.5"/>
+            <text x="100" y="84"  text-anchor="middle" fill="#00e5ff" font-size="9" font-weight="700">DISEÑO SISTEMA</text>
+            <text x="100" y="98"  text-anchor="middle" fill="#7878a0" font-size="7.5">Arquitectura global</text>
+
+            <rect x="50"  y="126" width="140" height="38" rx="5" fill="rgba(0,229,255,0.07)" stroke="rgba(0,229,255,0.4)" stroke-width="1.5"/>
+            <text x="120" y="142" text-anchor="middle" fill="#00e5ff" font-size="9" font-weight="700">DISEÑO MÓDULOS</text>
+            <text x="120" y="156" text-anchor="middle" fill="#7878a0" font-size="7.5">Componentes detalle</text>
+
+            <!-- BOTTOM — Coding -->
+            <rect x="265" y="240" width="150" height="38" rx="5" fill="rgba(255,190,11,0.15)" stroke="#ffbe0b" stroke-width="1.5"/>
+            <text x="340" y="256" text-anchor="middle" fill="#ffbe0b" font-size="9" font-weight="700">CODIFICACIÓN</text>
+            <text x="340" y="272" text-anchor="middle" fill="#7878a0" font-size="7.5">Implementación</text>
+
+            <!-- RIGHT SIDE — Testing -->
+            <rect x="490" y="126" width="140" height="38" rx="5" fill="rgba(168,255,120,0.07)" stroke="rgba(168,255,120,0.4)" stroke-width="1.5"/>
+            <text x="560" y="142" text-anchor="middle" fill="#a8ff78" font-size="9" font-weight="700">PRUEBAS UNIT.</text>
+            <text x="560" y="156" text-anchor="middle" fill="#7878a0" font-size="7.5">Módulos individuales</text>
+
+            <rect x="510" y="68"  width="140" height="38" rx="5" fill="rgba(168,255,120,0.10)" stroke="rgba(168,255,120,0.6)" stroke-width="1.5"/>
+            <text x="580" y="84"  text-anchor="middle" fill="#a8ff78" font-size="9" font-weight="700">PRUEBAS INTEGR.</text>
+            <text x="580" y="98"  text-anchor="middle" fill="#7878a0" font-size="7.5">Componentes juntos</text>
+
+            <rect x="520" y="10"  width="150" height="38" rx="5" fill="rgba(168,255,120,0.15)" stroke="#a8ff78" stroke-width="1.5"/>
+            <text x="595" y="26"  text-anchor="middle" fill="#a8ff78" font-size="9" font-weight="700">PRUEBAS ACEPT.</text>
+            <text x="595" y="40"  text-anchor="middle" fill="#7878a0" font-size="7.5">Validación cliente</text>
+
+            <!-- DOWN arrows (left side) -->
+            <line x1="85"  y1="48"  x2="95"  y2="66"  stroke="#00e5ff" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+            <line x1="105" y1="106" x2="112" y2="124" stroke="#00e5ff" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+            <line x1="155" y1="165" x2="290" y2="238" stroke="#00e5ff" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+
+            <!-- UP arrows (right side) -->
+            <line x1="415" y1="245" x2="500" y2="166" stroke="#a8ff78" stroke-width="1.5" marker-end="url(#arrowV)"/>
+            <line x1="550" y1="124" x2="560" y2="108" stroke="#a8ff78" stroke-width="1.5" marker-end="url(#arrowV)"/>
+            <line x1="570" y1="66"  x2="580" y2="48"  stroke="#a8ff78" stroke-width="1.5" marker-end="url(#arrowV)"/>
+
+            <!-- Horizontal correspondence lines (dashed) -->
+            <line x1="160" y1="29"  x2="520" y2="29"  stroke="rgba(255,255,255,0.08)" stroke-width="1" stroke-dasharray="5,4"/>
+            <line x1="170" y1="87"  x2="510" y2="87"  stroke="rgba(255,255,255,0.08)" stroke-width="1" stroke-dasharray="5,4"/>
+            <line x1="190" y1="145" x2="490" y2="145" stroke="rgba(255,255,255,0.08)" stroke-width="1" stroke-dasharray="5,4"/>
+
+            <!-- Labels -->
+            <text x="340" y="15"  text-anchor="middle" fill="#7878a0" font-size="7" letter-spacing="2">DESARROLLO</text>
+            <text x="530" y="15"  text-anchor="middle" fill="#7878a0" font-size="7" letter-spacing="2">PRUEBAS</text>
+            <text x="340" y="235" text-anchor="middle" fill="#ffbe0b" font-size="7" letter-spacing="2">PUNTO CENTRAL</text>
+          </svg>
+        </div>
+        <p style="font-size:0.9rem;color:var(--muted);line-height:1.7;margin-bottom:1rem;">
+          El Modelo en V, también conocido como modelo de verificación y validación, es una extensión del modelo en cascada que establece una <strong style="color:var(--text);">correspondencia directa entre cada fase de desarrollo y su actividad de prueba asociada</strong>. La forma de V refleja que las actividades de prueba se planifican en paralelo con las actividades de desarrollo, aunque se ejecutan después de la codificación.
+        </p>
+        <div style="background:rgba(168,255,120,0.05);border-left:2px solid var(--accent3);border-radius:0 6px 6px 0;padding:0.9rem 1.25rem;margin-bottom:1rem;font-size:0.85rem;color:var(--muted);line-height:1.7;">
+          <strong style="color:var(--accent3);font-family:'Space Mono',monospace;font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;display:block;margin-bottom:0.4rem;">📖 Cita — Sommerville, Ingeniería de Software 9ª ed., Cap. 2</strong>
+          "La verificación comprueba si el sistema está siendo construido correctamente — ¿Estamos construyendo el producto correctamente? — mientras que la validación comprueba si se está construyendo el sistema correcto — ¿Estamos construyendo el producto correcto?"
+        </div>
+        <p style="font-size:0.88rem;color:var(--muted);line-height:1.7;margin-bottom:1.25rem;">
+          La mayor ventaja del Modelo en V sobre el cascada es que <strong style="color:var(--text);">las pruebas no son una ocurrencia tardía</strong>, sino actividades planificadas desde las primeras etapas. Cada nivel del lado derecho de la V corresponde explícitamente a una fase del lado izquierdo: los requisitos del sistema se validan mediante pruebas de aceptación, el diseño de alto nivel mediante pruebas del sistema, y así sucesivamente. Esto favorece la detección temprana de defectos y reduce el costo de corrección.
+        </p>
+        <div class="pros-cons">
+          <div class="pros">
+            <h4>✓ Ventajas</h4>
+            <ul>
+              <li>Pruebas planificadas desde el inicio</li>
+              <li>Mayor control de calidad</li>
+              <li>Detecta errores en etapas tempranas</li>
+            </ul>
+          </div>
+          <div class="cons">
+            <h4>✗ Desventajas</h4>
+            <ul>
+              <li>Igualmente rígido ante cambios</li>
+              <li>No produce prototipos intermedios</li>
+              <li>Alto costo si se detectan errores tardíos</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INCREMENTAL -->
+    <div class="model-card">
+      <div class="model-header" onclick="toggleModel(this)">
+        <h3>📈 Modelo Incremental</h3>
+        <div style="display:flex;align-items:center;gap:1rem;">
+          <span class="model-badge badge-inc">Iterativo</span>
+          <span class="toggle-icon">+</span>
+        </div>
+      </div>
+      <div class="model-body">
+        <div class="model-svg-wrap">
+          <div class="model-svg-label">Diagrama — Modelo Incremental</div>
+          <svg viewBox="0 0 680 280" xmlns="http://www.w3.org/2000/svg" font-family="'Space Mono', monospace">
+            <defs>
+              <marker id="arrowI" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L8,3 z" fill="#ffbe0b"/>
+              </marker>
+            </defs>
+
+            <!-- Time axis -->
+            <line x1="20" y1="260" x2="660" y2="260" stroke="rgba(255,255,255,0.15)" stroke-width="1.5" marker-end="url(#arrowI)"/>
+            <text x="340" y="278" text-anchor="middle" fill="#7878a0" font-size="8" letter-spacing="3">TIEMPO</text>
+
+            <!-- INCREMENT 1 -->
+            <rect x="20" y="180" width="185" height="70" rx="6" fill="rgba(255,190,11,0.08)" stroke="rgba(255,190,11,0.4)" stroke-width="1.5" stroke-dasharray="5,3"/>
+            <text x="112" y="200" text-anchor="middle" fill="#ffbe0b" font-size="8" font-weight="700" letter-spacing="1">INCREMENTO 1</text>
+            <rect x="28"  y="208" width="38" height="18" rx="3" fill="rgba(0,229,255,0.2)" stroke="#00e5ff" stroke-width="1"/>
+            <text x="47"  y="221" text-anchor="middle" fill="#00e5ff" font-size="6.5">Req.</text>
+            <rect x="72"  y="208" width="38" height="18" rx="3" fill="rgba(0,229,255,0.15)" stroke="rgba(0,229,255,0.5)" stroke-width="1"/>
+            <text x="91"  y="221" text-anchor="middle" fill="#b0e8ff" font-size="6.5">Diseño</text>
+            <rect x="116" y="208" width="38" height="18" rx="3" fill="rgba(0,229,255,0.12)" stroke="rgba(0,229,255,0.4)" stroke-width="1"/>
+            <text x="135" y="221" text-anchor="middle" fill="#b0e8ff" font-size="6.5">Impl.</text>
+            <rect x="160" y="208" width="38" height="18" rx="3" fill="rgba(168,255,120,0.15)" stroke="#a8ff78" stroke-width="1"/>
+            <text x="179" y="221" text-anchor="middle" fill="#a8ff78" font-size="6.5">Test</text>
+            <!-- Delivery 1 -->
+            <rect x="28" y="232" width="170" height="14" rx="3" fill="rgba(168,255,120,0.1)" stroke="rgba(168,255,120,0.4)" stroke-width="1"/>
+            <text x="113" y="243" text-anchor="middle" fill="#a8ff78" font-size="7">📦 Entrega 1 — Funciones básicas</text>
+
+            <!-- INCREMENT 2 -->
+            <rect x="215" y="105" width="220" height="70" rx="6" fill="rgba(255,190,11,0.08)" stroke="rgba(255,190,11,0.5)" stroke-width="1.5" stroke-dasharray="5,3"/>
+            <text x="325" y="125" text-anchor="middle" fill="#ffbe0b" font-size="8" font-weight="700" letter-spacing="1">INCREMENTO 2</text>
+            <rect x="223" y="133" width="38" height="18" rx="3" fill="rgba(0,229,255,0.2)" stroke="#00e5ff" stroke-width="1"/>
+            <text x="242" y="146" text-anchor="middle" fill="#00e5ff" font-size="6.5">Req.</text>
+            <rect x="267" y="133" width="38" height="18" rx="3" fill="rgba(0,229,255,0.15)" stroke="rgba(0,229,255,0.5)" stroke-width="1"/>
+            <text x="286" y="146" text-anchor="middle" fill="#b0e8ff" font-size="6.5">Diseño</text>
+            <rect x="311" y="133" width="38" height="18" rx="3" fill="rgba(0,229,255,0.12)" stroke="rgba(0,229,255,0.4)" stroke-width="1"/>
+            <text x="330" y="146" text-anchor="middle" fill="#b0e8ff" font-size="6.5">Impl.</text>
+            <rect x="355" y="133" width="38" height="18" rx="3" fill="rgba(0,229,255,0.10)" stroke="rgba(0,229,255,0.35)" stroke-width="1"/>
+            <text x="374" y="146" text-anchor="middle" fill="#b0e8ff" font-size="6.5">Impl+</text>
+            <rect x="399" y="133" width="28" height="18" rx="3" fill="rgba(168,255,120,0.15)" stroke="#a8ff78" stroke-width="1"/>
+            <text x="413" y="146" text-anchor="middle" fill="#a8ff78" font-size="6.5">Test</text>
+            <rect x="223" y="157" width="204" height="14" rx="3" fill="rgba(168,255,120,0.1)" stroke="rgba(168,255,120,0.4)" stroke-width="1"/>
+            <text x="325" y="168" text-anchor="middle" fill="#a8ff78" font-size="7">📦 Entrega 2 — Funciones adicionales</text>
+
+            <!-- INCREMENT 3 -->
+            <rect x="445" y="30" width="225" height="70" rx="6" fill="rgba(255,190,11,0.12)" stroke="#ffbe0b" stroke-width="1.5"/>
+            <text x="557" y="50" text-anchor="middle" fill="#ffbe0b" font-size="8" font-weight="700" letter-spacing="1">INCREMENTO 3</text>
+            <rect x="453" y="58" width="30" height="18" rx="3" fill="rgba(0,229,255,0.2)" stroke="#00e5ff" stroke-width="1"/>
+            <text x="468" y="71" text-anchor="middle" fill="#00e5ff" font-size="6">R</text>
+            <rect x="489" y="58" width="30" height="18" rx="3" fill="rgba(0,229,255,0.15)" stroke="rgba(0,229,255,0.5)" stroke-width="1"/>
+            <text x="504" y="71" text-anchor="middle" fill="#b0e8ff" font-size="6">D</text>
+            <rect x="525" y="58" width="30" height="18" rx="3" fill="rgba(0,229,255,0.12)" stroke="rgba(0,229,255,0.4)" stroke-width="1"/>
+            <text x="540" y="71" text-anchor="middle" fill="#b0e8ff" font-size="6">I</text>
+            <rect x="561" y="58" width="30" height="18" rx="3" fill="rgba(0,229,255,0.10)" stroke="rgba(0,229,255,0.35)" stroke-width="1"/>
+            <text x="576" y="71" text-anchor="middle" fill="#b0e8ff" font-size="6">I+</text>
+            <rect x="597" y="58" width="30" height="18" rx="3" fill="rgba(168,255,120,0.2)" stroke="#a8ff78" stroke-width="1"/>
+            <text x="612" y="71" text-anchor="middle" fill="#a8ff78" font-size="6">T</text>
+            <rect x="453" y="82" width="207" height="14" rx="3" fill="rgba(168,255,120,0.2)" stroke="#a8ff78" stroke-width="1.5"/>
+            <text x="557" y="93" text-anchor="middle" fill="#a8ff78" font-size="7" font-weight="700">🏁 Producto Final completo</text>
+
+            <!-- Staircase lines -->
+            <line x1="205" y1="215" x2="215" y2="215" stroke="rgba(255,190,11,0.5)" stroke-width="1.5" stroke-dasharray="3,2"/>
+            <line x1="215" y1="215" x2="215" y2="140" stroke="rgba(255,190,11,0.5)" stroke-width="1.5" stroke-dasharray="3,2"/>
+            <line x1="435" y1="140" x2="445" y2="140" stroke="rgba(255,190,11,0.5)" stroke-width="1.5" stroke-dasharray="3,2"/>
+            <line x1="445" y1="140" x2="445" y2="65"  stroke="rgba(255,190,11,0.5)" stroke-width="1.5" stroke-dasharray="3,2"/>
+          </svg>
+        </div>
+        <p style="font-size:0.9rem;color:var(--muted);line-height:1.7;margin-bottom:1rem;">
+          El modelo incremental combina los flujos del modelo en cascada aplicados de forma repetida. El sistema se construye y entrega en <strong style="color:var(--text);">piezas funcionales llamadas incrementos</strong>. Cada incremento entrega una porción del sistema completo con funcionalidad real y usable, añadiendo capacidades sobre el incremento anterior hasta completar el producto final.
+        </p>
+        <div style="background:rgba(255,190,11,0.05);border-left:2px solid var(--accent4);border-radius:0 6px 6px 0;padding:0.9rem 1.25rem;margin-bottom:1rem;font-size:0.85rem;color:var(--muted);line-height:1.7;">
+          <strong style="color:var(--accent4);font-family:'Space Mono',monospace;font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;display:block;margin-bottom:0.4rem;">📖 Cita — Pressman, Ingeniería de Software 7ª ed., Cap. 2</strong>
+          "Cuando se usa un modelo incremental, el primer incremento es a menudo el producto esencial. Es decir, se abordan los requerimientos básicos, pero muchas características suplementarias (algunas conocidas, otras no) quedan por entregar. El cliente usa el producto central y, como resultado de su uso, desarrolla un plan para el siguiente incremento."
+        </div>
+        <p style="font-size:0.88rem;color:var(--muted);line-height:1.7;margin-bottom:1.25rem;">
+          La clave del modelo incremental es que <strong style="color:var(--text);">el primer incremento siempre corresponde al núcleo funcional del sistema</strong>: lo mínimo indispensable para que el cliente pueda operar. Los incrementos siguientes enriquecen este núcleo. Este enfoque reduce significativamente el riesgo de fracaso total del proyecto y permite al equipo aprender del feedback real del usuario en cada entrega. Es especialmente útil cuando los requisitos no están completamente definidos al inicio.
+        </p>
+        <div class="pros-cons">
+          <div class="pros">
+            <h4>✓ Ventajas</h4>
+            <ul>
+              <li>Cliente recibe valor desde el inicio</li>
+              <li>Flexible para incorporar cambios</li>
+              <li>Reduce el riesgo de fracaso total</li>
+              <li>Más fácil de probar y mantener</li>
+            </ul>
+          </div>
+          <div class="cons">
+            <h4>✗ Desventajas</h4>
+            <ul>
+              <li>Requiere buena planificación inicial</li>
+              <li>Puede generar problemas de integración</li>
+              <li>Arquitectura puede degradarse con el tiempo</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ESPIRAL -->
+    <div class="model-card">
+      <div class="model-header" onclick="toggleModel(this)">
+        <h3>🌀 Modelo Espiral</h3>
+        <div style="display:flex;align-items:center;gap:1rem;">
+          <span class="model-badge badge-spiral">Barry Boehm</span>
+          <span class="toggle-icon">+</span>
+        </div>
+      </div>
+      <div class="model-body">
+        <div class="model-svg-wrap">
+          <div class="model-svg-label">Diagrama — Modelo Espiral (Barry Boehm)</div>
+          <svg viewBox="0 0 560 520" xmlns="http://www.w3.org/2000/svg" font-family="'Space Mono', monospace">
+            <defs>
+              <marker id="arrowS" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L8,3 z" fill="#ff4d6d"/>
+              </marker>
+            </defs>
+
+            <!-- Quadrant labels background -->
+            <rect x="0"   y="0"   width="280" height="260" rx="0" fill="rgba(0,229,255,0.03)"/>
+            <rect x="280" y="0"   width="280" height="260" rx="0" fill="rgba(168,255,120,0.03)"/>
+            <rect x="0"   y="260" width="280" height="260" rx="0" fill="rgba(255,190,11,0.03)"/>
+            <rect x="280" y="260" width="280" height="260" rx="0" fill="rgba(255,77,109,0.03)"/>
+
+            <!-- Axis lines -->
+            <line x1="280" y1="0"   x2="280" y2="520" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
+            <line x1="0"   y1="260" x2="560" y2="260" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
+
+            <!-- Quadrant labels -->
+            <text x="140" y="22" text-anchor="middle" fill="#00e5ff" font-size="9" font-weight="700" letter-spacing="1">DETERMINAR OBJETIVOS</text>
+            <text x="140" y="35" text-anchor="middle" fill="#7878a0" font-size="7.5">Requisitos · Restricciones · Alternativas</text>
+
+            <text x="420" y="22" text-anchor="middle" fill="#a8ff78" font-size="9" font-weight="700" letter-spacing="1">IDENTIFICAR RIESGOS</text>
+            <text x="420" y="35" text-anchor="middle" fill="#7878a0" font-size="7.5">Análisis · Prototipos · Simulación</text>
+
+            <text x="140" y="480" text-anchor="middle" fill="#ffbe0b" font-size="9" font-weight="700" letter-spacing="1">PLANIFICAR ITERACIÓN</text>
+            <text x="140" y="493" text-anchor="middle" fill="#7878a0" font-size="7.5">Revisión · Plan siguiente ciclo</text>
+
+            <text x="420" y="480" text-anchor="middle" fill="#ff4d6d" font-size="9" font-weight="700" letter-spacing="1">DESARROLLAR Y PROBAR</text>
+            <text x="420" y="493" text-anchor="middle" fill="#7878a0" font-size="7.5">Diseño · Código · Validación</text>
+
+            <!-- Spiral arcs — drawn as multiple path arcs growing outward -->
+            <!-- Loop 1 (inner) -->
+            <path d="M 280 260 Q 230 210 280 160 Q 330 110 380 160 Q 430 210 380 260 Q 330 310 280 260"
+              fill="none" stroke="rgba(255,77,109,0.25)" stroke-width="2"/>
+
+            <!-- Loop 2 -->
+            <path d="M 280 260 Q 190 170 280 90 Q 370 10 450 90 Q 530 170 450 260 Q 370 350 280 350 Q 190 350 130 260"
+              fill="none" stroke="rgba(255,77,109,0.4)" stroke-width="2"/>
+
+            <!-- Loop 3 -->
+            <path d="M 130 260 Q 50 170 130 80 Q 210 -10 310 50"
+              fill="none" stroke="rgba(255,77,109,0.18)" stroke-width="1.5" stroke-dasharray="5,3"/>
+
+            <!-- Main spiral from center going outward -->
+            <path d="M 280 260
+              C 260 240, 240 240, 240 260
+              C 240 290, 260 310, 280 310
+              C 320 310, 350 280, 350 260
+              C 350 220, 320 180, 280 180
+              C 220 180, 170 220, 170 260
+              C 170 320, 220 380, 280 380
+              C 370 380, 430 320, 430 260
+              C 430 180, 370 100, 280 100
+              C 160 100, 80 180, 80 260
+              C 80 370, 160 450, 280 450"
+              fill="none" stroke="#ff4d6d" stroke-width="2.5" marker-end="url(#arrowS)" opacity="0.8"/>
+
+            <!-- Cycle dots + labels -->
+            <circle cx="310" cy="230" r="6" fill="#ff4d6d" opacity="0.9"/>
+            <text x="322" y="226" fill="#ff4d6d" font-size="7.5" font-weight="700">Ciclo 1</text>
+            <text x="322" y="237" fill="#7878a0" font-size="7">Concepto</text>
+
+            <circle cx="370" cy="185" r="7" fill="#ff4d6d" opacity="0.85"/>
+            <text x="382" y="181" fill="#ff4d6d" font-size="7.5" font-weight="700">Ciclo 2</text>
+            <text x="382" y="192" fill="#7878a0" font-size="7">Prototipo</text>
+
+            <circle cx="160" cy="200" r="8" fill="#ff4d6d" opacity="0.8"/>
+            <text x="105" y="196" fill="#ff4d6d" font-size="7.5" font-weight="700">Ciclo 3</text>
+            <text x="105" y="207" fill="#7878a0" font-size="7">Desarrollo</text>
+
+            <circle cx="100" cy="330" r="9" fill="#ff4d6d" opacity="0.75"/>
+            <text x="45" y="326" fill="#ff4d6d" font-size="7.5" font-weight="700">Ciclo 4</text>
+            <text x="45" y="337" fill="#7878a0" font-size="7">Producción</text>
+
+            <!-- Center dot -->
+            <circle cx="280" cy="260" r="5" fill="rgba(255,77,109,0.5)" stroke="#ff4d6d" stroke-width="1.5"/>
+            <text x="280" y="255" text-anchor="middle" fill="#7878a0" font-size="7">inicio</text>
+          </svg>
+        </div>
+        <p style="font-size:0.9rem;color:var(--muted);line-height:1.7;margin-bottom:1rem;">
+          El modelo en espiral, propuesto por Barry Boehm en 1988, es el modelo tradicional más sofisticado. Combina la naturaleza iterativa del prototipado con los aspectos controlados y sistemáticos del modelo en cascada, añadiendo una dimensión que los demás modelos ignoran: el <strong style="color:var(--text);">análisis explícito y continuo de riesgos</strong>. La espiral se recorre en ciclos, y cada ciclo representa una fase completa del proceso.
+        </p>
+        <div style="background:rgba(255,77,109,0.05);border-left:2px solid var(--accent2);border-radius:0 6px 6px 0;padding:0.9rem 1.25rem;margin-bottom:1rem;font-size:0.85rem;color:var(--muted);line-height:1.7;">
+          <strong style="color:var(--accent2);font-family:'Space Mono',monospace;font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;display:block;margin-bottom:0.4rem;">📖 Cita — Pressman, Ingeniería de Software 7ª ed., Cap. 2</strong>
+          "El modelo en espiral es un generador de modelos de proceso guiado por el riesgo. Usa un enfoque evolutivo para la ingeniería de software, al mismo tiempo que provee el potencial para un acercamiento incremental del software. Cuando se aplica el modelo en espiral, el software se desarrolla en una serie de entregas evolutivas."
+        </div>
+        <div style="background:rgba(255,77,109,0.04);border-left:2px solid rgba(255,77,109,0.4);border-radius:0 6px 6px 0;padding:0.9rem 1.25rem;margin-bottom:1rem;font-size:0.85rem;color:var(--muted);line-height:1.7;">
+          <strong style="color:var(--accent2);font-family:'Space Mono',monospace;font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;display:block;margin-bottom:0.4rem;">📖 Cita — Sommerville, Ingeniería de Software 9ª ed., Cap. 2</strong>
+          "El modelo en espiral del proceso de software fue originalmente propuesto por Boehm. En lugar de representar el proceso del software como una secuencia de actividades con cierto retorno de una a otra, el proceso se representa como una espiral. Cada ciclo en la espiral representa una fase del proceso del software."
+        </div>
+        <p style="font-size:0.88rem;color:var(--muted);line-height:1.7;margin-bottom:1.25rem;">
+          Cada vuelta de la espiral atraviesa cuatro cuadrantes: <strong style="color:var(--text);">(1) Determinar objetivos</strong> del ciclo, <strong style="color:var(--text);">(2) Identificar y resolver riesgos</strong> con prototipos si es necesario, <strong style="color:var(--text);">(3) Desarrollar y probar</strong> el producto del ciclo, y <strong style="color:var(--text);">(4) Planificar la siguiente iteración</strong>. La espiral es el modelo más adecuado para proyectos grandes, innovadores y de alto riesgo técnico, aunque su complejidad lo hace inadecuado para proyectos pequeños.
+        </p>
+        <div class="pros-cons">
+          <div class="pros">
+            <h4>✓ Ventajas</h4>
+            <ul>
+              <li>Excelente para proyectos de alto riesgo</li>
+              <li>Análisis de riesgos explícito y continuo</li>
+              <li>Produce prototipos en cada ciclo</li>
+              <li>Permite cambios en cualquier iteración</li>
+            </ul>
+          </div>
+          <div class="cons">
+            <h4>✗ Desventajas</h4>
+            <ul>
+              <li>Complejo de gestionar</li>
+              <li>Requiere experiencia en gestión de riesgos</li>
+              <li>Puede ser muy costoso</li>
+              <li>No apto para proyectos pequeños</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROTOTIPADO -->
+    <div class="model-card">
+      <div class="model-header" onclick="toggleModel(this)">
+        <h3>🧪 Modelo de Prototipado</h3>
+        <div style="display:flex;align-items:center;gap:1rem;">
+          <span class="model-badge badge-proto">Evolutivo</span>
+          <span class="toggle-icon">+</span>
+        </div>
+      </div>
+      <div class="model-body">
+        <div class="model-svg-wrap">
+          <div class="model-svg-label">Diagrama — Modelo de Prototipado</div>
+          <svg viewBox="0 0 680 220" xmlns="http://www.w3.org/2000/svg" font-family="'Space Mono', monospace">
+            <defs>
+              <marker id="arrowP" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L8,3 z" fill="#c864ff"/>
+              </marker>
+              <marker id="arrowPb" markerWidth="8" markerHeight="8" refX="2" refY="3" orient="auto">
+                <path d="M8,0 L8,6 L0,3 z" fill="rgba(200,100,255,0.5)"/>
+              </marker>
+            </defs>
+
+            <!-- Step 1 -->
+            <rect x="10" y="80" width="90" height="50" rx="6" fill="rgba(200,100,255,0.12)" stroke="#c864ff" stroke-width="1.5"/>
+            <text x="55" y="100" text-anchor="middle" fill="#c864ff" font-size="8" font-weight="700">REQUISITOS</text>
+            <text x="55" y="114" text-anchor="middle" fill="#7878a0" font-size="7">Iniciales</text>
+            <text x="55" y="124" text-anchor="middle" fill="#7878a0" font-size="7">(incompletos)</text>
+
+            <line x1="100" y1="105" x2="128" y2="105" stroke="#c864ff" stroke-width="1.5" marker-end="url(#arrowP)"/>
+
+            <!-- Step 2 -->
+            <rect x="130" y="80" width="95" height="50" rx="6" fill="rgba(200,100,255,0.10)" stroke="rgba(200,100,255,0.6)" stroke-width="1.5"/>
+            <text x="177" y="100" text-anchor="middle" fill="#c864ff" font-size="8" font-weight="700">PROTOTIPO</text>
+            <text x="177" y="114" text-anchor="middle" fill="#7878a0" font-size="7">Construcción</text>
+            <text x="177" y="124" text-anchor="middle" fill="#7878a0" font-size="7">rápida</text>
+
+            <line x1="225" y1="105" x2="253" y2="105" stroke="#c864ff" stroke-width="1.5" marker-end="url(#arrowP)"/>
+
+            <!-- Step 3 — Evaluation (highlighted) -->
+            <rect x="255" y="70" width="105" height="70" rx="6" fill="rgba(200,100,255,0.18)" stroke="#c864ff" stroke-width="2"/>
+            <text x="307" y="90" text-anchor="middle" fill="#c864ff" font-size="8" font-weight="700">EVALUACIÓN</text>
+            <text x="307" y="104" text-anchor="middle" fill="#e0b0ff" font-size="7.5">Cliente revisa</text>
+            <text x="307" y="116" text-anchor="middle" fill="#e0b0ff" font-size="7.5">y valida</text>
+            <text x="307" y="128" text-anchor="middle" fill="#7878a0" font-size="7">¿Satisface?</text>
+
+            <!-- Feedback loop -->
+            <path d="M 307 140 Q 307 175 177 175 Q 177 170 177 130"
+              fill="none" stroke="rgba(200,100,255,0.45)" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrowP)"/>
+            <text x="242" y="185" text-anchor="middle" fill="rgba(200,100,255,0.7)" font-size="7.5" font-weight="700">↺ Refinar prototipo</text>
+
+            <!-- Arrow to next -->
+            <line x1="360" y1="105" x2="388" y2="105" stroke="#c864ff" stroke-width="1.5" marker-end="url(#arrowP)"/>
+            <text x="374" y="98" text-anchor="middle" fill="#a8ff78" font-size="7" font-weight="700">OK ✓</text>
+
+            <!-- Step 4 -->
+            <rect x="390" y="80" width="95" height="50" rx="6" fill="rgba(0,229,255,0.08)" stroke="rgba(0,229,255,0.5)" stroke-width="1.5"/>
+            <text x="437" y="100" text-anchor="middle" fill="#00e5ff" font-size="8" font-weight="700">DISEÑO FINAL</text>
+            <text x="437" y="114" text-anchor="middle" fill="#7878a0" font-size="7">Especificación</text>
+            <text x="437" y="124" text-anchor="middle" fill="#7878a0" font-size="7">completa</text>
+
+            <line x1="485" y1="105" x2="513" y2="105" stroke="#c864ff" stroke-width="1.5" marker-end="url(#arrowP)"/>
+
+            <!-- Step 5 -->
+            <rect x="515" y="80" width="80" height="50" rx="6" fill="rgba(0,229,255,0.10)" stroke="rgba(0,229,255,0.6)" stroke-width="1.5"/>
+            <text x="555" y="100" text-anchor="middle" fill="#00e5ff" font-size="8" font-weight="700">DESARROLLO</text>
+            <text x="555" y="114" text-anchor="middle" fill="#7878a0" font-size="7">Codificación</text>
+            <text x="555" y="124" text-anchor="middle" fill="#7878a0" font-size="7">real</text>
+
+            <line x1="595" y1="105" x2="623" y2="105" stroke="#c864ff" stroke-width="1.5" marker-end="url(#arrowP)"/>
+
+            <!-- Final -->
+            <rect x="625" y="80" width="48" height="50" rx="6" fill="rgba(168,255,120,0.18)" stroke="#a8ff78" stroke-width="2"/>
+            <text x="649" y="100" text-anchor="middle" fill="#a8ff78" font-size="8" font-weight="700">ENTREGA</text>
+            <text x="649" y="114" text-anchor="middle" fill="#7878a0" font-size="7">Producto</text>
+            <text x="649" y="124" text-anchor="middle" fill="#7878a0" font-size="7">final</text>
+
+            <!-- Step numbers -->
+            <text x="55"  y="70" text-anchor="middle" fill="rgba(200,100,255,0.5)" font-size="7" letter-spacing="1">PASO 1</text>
+            <text x="177" y="70" text-anchor="middle" fill="rgba(200,100,255,0.5)" font-size="7" letter-spacing="1">PASO 2</text>
+            <text x="307" y="60" text-anchor="middle" fill="#c864ff" font-size="7" letter-spacing="1" font-weight="700">PASO 3 ★</text>
+            <text x="437" y="70" text-anchor="middle" fill="rgba(0,229,255,0.5)" font-size="7" letter-spacing="1">PASO 4</text>
+            <text x="555" y="70" text-anchor="middle" fill="rgba(0,229,255,0.5)" font-size="7" letter-spacing="1">PASO 5</text>
+          </svg>
+        </div>
+        <p style="font-size:0.9rem;color:var(--muted);line-height:1.7;margin-bottom:1rem;">
+          El modelo de prototipado parte de un problema real en el desarrollo de software: los clientes frecuentemente no saben con exactitud lo que quieren hasta que lo ven funcionando. Para solucionar esta ambigüedad, se construye un <strong style="color:var(--text);">prototipo rápido</strong> —una versión inicial del sistema, parcial o simplificada— que el cliente puede evaluar antes de comprometer recursos al desarrollo completo.
+        </p>
+        <div style="background:rgba(200,100,255,0.05);border-left:2px solid #c864ff;border-radius:0 6px 6px 0;padding:0.9rem 1.25rem;margin-bottom:1rem;font-size:0.85rem;color:var(--muted);line-height:1.7;">
+          <strong style="color:#c864ff;font-family:'Space Mono',monospace;font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;display:block;margin-bottom:0.4rem;">📖 Cita — Pressman, Ingeniería de Software 7ª ed., Cap. 2</strong>
+          "El paradigma del prototipo comienza con la comunicación. El ingeniero de software y el cliente se reúnen y definen los objetivos generales del software, identifican cualesquiera requerimientos que se conozcan y detectan las áreas en las que es imprescindible la definición posterior. Entonces se plantea rápidamente una iteración de construcción del prototipo y se lleva a cabo el modelado (en la forma de un 'diseño rápido')."
+        </div>
+        <p style="font-size:0.88rem;color:var(--muted);line-height:1.7;margin-bottom:0.75rem;">
+          Existen dos enfoques principales del prototipado:
+        </p>
+        <ul style="font-size:0.87rem;color:var(--muted);line-height:1.8;margin-bottom:1.25rem;padding-left:1.25rem;">
+          <li><strong style="color:var(--text);">Prototipado desechable:</strong> el prototipo se construye solo para aclarar requisitos y luego se descarta. El sistema final se desarrolla desde cero con requisitos bien entendidos.</li>
+          <li><strong style="color:var(--text);">Prototipado evolutivo:</strong> el prototipo se refina y evoluciona progresivamente hasta convertirse en el sistema final. Reduce el retrabajo pero puede derivar en una arquitectura frágil si no se gestiona bien.</li>
+        </ul>
+        <p style="font-size:0.88rem;color:var(--muted);line-height:1.7;margin-bottom:1.25rem;">
+          El riesgo más común del prototipado es que el cliente confunda el prototipo con el producto terminado y presione para su entrega inmediata, ignorando que fue construido sin considerar aspectos de calidad, seguridad o escalabilidad.
+        </p>
+        <div class="pros-cons">
+          <div class="pros">
+            <h4>✓ Ventajas</h4>
+            <ul>
+              <li>Reduce ambigüedad en requisitos</li>
+              <li>Cliente participa activamente</li>
+              <li>Detecta problemas de usabilidad</li>
+            </ul>
+          </div>
+          <div class="cons">
+            <h4>✗ Desventajas</h4>
+            <ul>
+              <li>Cliente puede confundir prototipo con producto final</li>
+              <li>Puede generar expectativas poco realistas</li>
+              <li>Sin gestión, puede volverse incontrolable</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- COMPARACIÓN GRÁFICA -->
+<section id="comparacion" style="max-width:1200px;margin:0 auto;padding:2rem 2rem 4rem;">
+  <div class="chart-section reveal">
+    <div class="chart-title">📊 Comparación Interactiva de Modelos</div>
+    <div class="radar-wrap">
+      <div class="chart-controls">
+        <button class="chart-btn active" onclick="showModel('cascada',this)">Cascada</button>
+        <button class="chart-btn" onclick="showModel('v',this)">Modelo V</button>
+        <button class="chart-btn" onclick="showModel('incremental',this)">Incremental</button>
+        <button class="chart-btn" onclick="showModel('espiral',this)">Espiral</button>
+        <button class="chart-btn" onclick="showModel('prototipo',this)">Prototipado</button>
+      </div>
+      <div class="bar-chart" id="barChart"></div>
+    </div>
+  </div>
+</section>
+</div><!-- /slide -->
+</div><!-- /slide-modelos -->
+
+<div class="slide-divider"></div>
+
+<!-- SLIDE: CALIDAD -->
+<div class="slide-full" id="slide-calidad">
+<div class="slide">
+<section id="calidad">
+  <div class="section-header reveal">
+    <div class="section-num">+</div>
+    <div class="section-info">
+      <h2>Factores de <span>Calidad</span></h2>
+      <p>Modelo McCall — Hover para más info</p>
+    </div>
+  </div>
+
+  <div class="quote-block reveal">
+    <blockquote>
+      La calidad de un producto software puede valorarse desde puntos de vista diversos. Las pruebas no permiten garantizar la calidad: si la prueba no descubre ningún error, no se garantiza con ello la calidad del producto, ya que pueden existir otros errores aún no descubiertos.
+    </blockquote>
+    <div class="quote-source">Libro de texto — Introducción a la IS (book-attachment)</div>
+  </div>
+
+  <div class="quality-grid reveal">
+    <div class="quality-item"><h4>Corrección</h4><p>Grado en que el software cumple con sus especificaciones y requisitos definidos.</p></div>
+    <div class="quality-item"><h4>Fiabilidad</h4><p>Grado de ausencia de fallos durante la operación del producto en condiciones normales.</p></div>
+    <div class="quality-item"><h4>Eficiencia</h4><p>Relación entre resultados suministrados y recursos consumidos durante la operación.</p></div>
+    <div class="quality-item"><h4>Seguridad</h4><p>Dificultad para el acceso no autorizado a datos u operaciones del sistema.</p></div>
+    <div class="quality-item"><h4>Facilidad de Uso</h4><p>Inversa del esfuerzo requerido para aprender y utilizar el software adecuadamente.</p></div>
+    <div class="quality-item"><h4>Mantenibilidad</h4><p>Facilidad para corregir el producto software mediante mantenimiento correctivo.</p></div>
+    <div class="quality-item"><h4>Flexibilidad</h4><p>Facilidad para modificar el software en mantenimiento adaptativo y perfectivo.</p></div>
+    <div class="quality-item"><h4>Transportabilidad</h4><p>Facilidad para adaptar el software a una plataforma hardware/OS diferente.</p></div>
+    <div class="quality-item"><h4>Reusabilidad</h4><p>Facilidad para emplear partes del producto en otros desarrollos posteriores.</p></div>
+    <div class="quality-item"><h4>Interoperatividad</h4><p>Capacidad del software para trabajar en combinación con otros productos software.</p></div>
+  </div>
+</section>
+</div><!-- /slide -->
+</div><!-- /slide-calidad -->
+
+<div class="slide-divider"></div>
+
+<!-- SLIDE: MITOS -->
+<div class="slide-full" id="slide-mitos">
+<div class="slide">
+<section style="max-width:1200px;margin:0 auto;padding:4rem 2rem;">
+  <div class="section-header reveal">
+    <div class="section-num">!</div>
+    <div class="section-info">
+      <h2>Mitos del <span>Software</span></h2>
+      <p>Clic en cada mito para ver la verdad · Pressman & libro IS</p>
+    </div>
+  </div>
+
+  <div class="myths-list reveal">
+    <div class="myth-item" onclick="toggleMyth(this)">
+      <div class="myth-header">
+        <span class="myth-label">Mito</span>
+        <span class="myth-text">"El hardware es mucho más importante que el software."</span>
+      </div>
+      <div class="myth-body">
+        Manifiestamente falso. Al usar un computador, la interacción es fundamentalmente con el software. El menosprecio por el software se evidencia en quienes consideran que la realización de copias ilegales de los programas no es censurable.
+        <div class="myth-truth">✓ Realidad: El software rige el comportamiento de miles de sistemas físicos cotidianos.</div>
+      </div>
+    </div>
+    <div class="myth-item" onclick="toggleMyth(this)">
+      <div class="myth-header">
+        <span class="myth-label">Mito</span>
+        <span class="myth-text">"El software es fácil de desarrollar."</span>
+      </div>
+      <div class="myth-body">
+        Falso para cualquier aplicación de cierta importancia. El desarrollo de grandes sistemas es muy complejo y costoso. Exige una mayor proporción de mano de obra frente al empleo de maquinaria.
+        <div class="myth-truth">✓ Realidad: El desarrollo de software requiere metodología, disciplina y trabajo en equipo estructurado.</div>
+      </div>
+    </div>
+    <div class="myth-item" onclick="toggleMyth(this)">
+      <div class="myth-header">
+        <span class="myth-label">Mito</span>
+        <span class="myth-text">"El software consiste exclusivamente en programas ejecutables."</span>
+      </div>
+      <div class="myth-body">
+        El software incluye también la documentación del desarrollo, los procedimientos de operación y mantenimiento, las bases de datos y cualquier otro elemento inmaterial que gobierne el sistema.
+        <div class="myth-truth">✓ Realidad: Software = programas + documentación + datos + procedimientos.</div>
+      </div>
+    </div>
+    <div class="myth-item" onclick="toggleMyth(this)">
+      <div class="myth-header">
+        <span class="myth-label">Mito</span>
+        <span class="myth-text">"El desarrollo de software es solo una labor de programación."</span>
+      </div>
+      <div class="myth-body">
+        Las tareas de análisis y diseño son el fundamento para todo el desarrollo, igual que el proyecto de un arquitecto es necesario antes de construir un edificio. No son actividades complementarias opcionales.
+        <div class="myth-truth">✓ Realidad: La codificación representa solo una fracción del proceso de software total.</div>
+      </div>
+    </div>
+    <div class="myth-item" onclick="toggleMyth(this)">
+      <div class="myth-header">
+        <span class="myth-label">Mito</span>
+        <span class="myth-text">"Es natural que el software contenga errores."</span>
+      </div>
+      <div class="myth-body">
+        No es admisible que los productos software siempre contengan errores. Los errores del software son errores durante su desarrollo y deben reducirse durante la fase de ingeniería, igual que en los productos hardware.
+        <div class="myth-truth">✓ Realidad: Los errores deben minimizarse sistemáticamente mediante pruebas rigurosas y buenas prácticas.</div>
+      </div>
+    </div>
+  </div>
+</section>
+</div><!-- /slide -->
+</div><!-- /slide-mitos -->
+
+<!-- FOOTER -->
+<footer style="text-align:center;padding:3rem 2rem;border-top:1px solid var(--border);">
+  <p style="font-family:'Space Mono',monospace;font-size:0.65rem;letter-spacing:0.1em;color:var(--muted);text-transform:uppercase;">Unidad I — Ingeniería de Software · <span style="color:var(--accent1);">Semana 2</span></p>
+  <p style="font-family:'Space Mono',monospace;font-size:0.65rem;letter-spacing:0.1em;color:var(--muted);text-transform:uppercase;margin-top:0.4rem;">Pressman 7ª ed. · Sommerville 9ª ed. · SWEBOK IEEE</p>
+  <p style="font-family:'Space Mono',monospace;font-size:0.65rem;letter-spacing:0.1em;color:var(--accent4);text-transform:uppercase;margin-top:0.4rem;">Universidad Popular del Cesar</p>
+  <p style="font-family:'Space Mono',monospace;font-size:0.62rem;letter-spacing:0.06em;color:var(--muted);margin-top:0.3rem;">Adaptado por MSc. John Jairo Patiño Vanegas · 2025</p>
+</footer>
+
+<script>
+  // === REVEAL ON SCROLL ===
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+  revealEls.forEach(el => observer.observe(el));
+
+  // === SLIDE SYSTEM ===
+  const slideIds = ['slide-intro','slide-swebok','slide-tipos','slide-si','slide-proceso','slide-modelos','slide-calidad','slide-mitos'];
+  const totalSlides = slideIds.length;
+  document.getElementById('totSlide').textContent = totalSlides;
+
+  function getCurrentSlideIndex() {
+    const scrollY = window.scrollY + window.innerHeight / 2;
+    let best = 0;
+    slideIds.forEach((id, i) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (el.offsetTop <= scrollY) best = i;
+    });
+    return best;
+  }
+
+  function updateSlideCounter() {
+    const idx = getCurrentSlideIndex();
+    document.getElementById('curSlide').textContent = idx + 1;
+    const progress = ((idx + 1) / totalSlides) * 100;
+    document.getElementById('progressBar').style.width = progress + '%';
+  }
+
+  function scrollToSlide(idx) {
+    const id = slideIds[Math.max(0, Math.min(idx, totalSlides - 1))];
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function scrollToNext() { scrollToSlide(getCurrentSlideIndex() + 1); }
+  function scrollToPrev() { scrollToSlide(getCurrentSlideIndex() - 1); }
+
+  window.addEventListener('scroll', updateSlideCounter, { passive: true });
+  updateSlideCounter();
+
+  // Keyboard navigation
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); scrollToNext(); }
+    if (e.key === 'ArrowUp'   || e.key === 'PageUp')   { e.preventDefault(); scrollToPrev(); }
+  });
+
+  // === TOGGLE MODELS ===
+  function toggleModel(header) {
+    const body = header.nextElementSibling;
+    body.classList.toggle('open');
+    header.classList.toggle('open');
+  }
+
+  // === TOGGLE MYTHS ===
+  function toggleMyth(item) {
+    const body = item.querySelector('.myth-body');
+    body.classList.toggle('open');
+  }
+
+  // === BAR CHART ===
+  const models = {
+    cascada:    { label: 'Cascada',     color: '#00e5ff', data: { 'Flexibilidad': 10, 'Participación cliente': 20, 'Gestión de riesgos': 15, 'Documentación': 95, 'Velocidad entrega': 10, 'Adaptabilidad': 10 } },
+    v:          { label: 'Modelo V',    color: '#a8ff78', data: { 'Flexibilidad': 15, 'Participación cliente': 20, 'Gestión de riesgos': 50, 'Documentación': 90, 'Velocidad entrega': 20, 'Adaptabilidad': 15 } },
+    incremental:{ label: 'Incremental', color: '#ffbe0b', data: { 'Flexibilidad': 65, 'Participación cliente': 60, 'Gestión de riesgos': 55, 'Documentación': 70, 'Velocidad entrega': 70, 'Adaptabilidad': 65 } },
+    espiral:    { label: 'Espiral',     color: '#ff4d6d', data: { 'Flexibilidad': 80, 'Participación cliente': 75, 'Gestión de riesgos': 95, 'Documentación': 80, 'Velocidad entrega': 50, 'Adaptabilidad': 85 } },
+    prototipo:  { label: 'Prototipado', color: '#c864ff', data: { 'Flexibilidad': 75, 'Participación cliente': 95, 'Gestión de riesgos': 50, 'Documentación': 45, 'Velocidad entrega': 80, 'Adaptabilidad': 70 } },
+  };
+
+  let currentModel = 'cascada';
+
+  function showModel(key, btn) {
+    currentModel = key;
+    document.querySelectorAll('.chart-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderBars();
+  }
+
+  function renderBars() {
+    const m = models[currentModel];
+    const chart = document.getElementById('barChart');
+    chart.innerHTML = Object.entries(m.data).map(([label, val]) => `
+      <div class="bar-row">
+        <div class="bar-label">${label}</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:0%;background:${m.color};" data-val="${val}"></div>
+        </div>
+        <div class="bar-val">${val}%</div>
+      </div>
+    `).join('');
+    setTimeout(() => {
+      chart.querySelectorAll('.bar-fill').forEach(el => {
+        el.style.width = el.dataset.val + '%';
+      });
+    }, 50);
+  }
+
+  renderBars();
+</script>
+</body>
+</html>
 
